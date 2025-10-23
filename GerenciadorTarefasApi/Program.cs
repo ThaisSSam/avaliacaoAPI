@@ -1,8 +1,31 @@
+using GerenciadorTarefasApi.Infra.Mapping;
+using Microsoft.EntityFrameworkCore;
+using GerenciadorTarefasApi.Infra.Mapping;
+using GerenciadorTarefasApi.Services.Interfaces;
+using GerenciadorTarefasApi.Infra.Repositories; 
+using GerenciadorTarefasApi.Infra.Repositories.Interfaces;
+using GerenciadorTarefasApi.Services; 
+using GerenciadorTarefasApi.Services.Interfaces; 
+using Microsoft.EntityFrameworkCore;
+using GerenciadorTarefasApi.Infra.Context;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
 builder.Services.AddControllers();
+
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+builder.Services.AddDbContext<TarefaContext>(options =>
+    options.UseNpgsql(connectionString));
+
+
+builder.Services.AddScoped<ITarefaService, TarefaService>();
+
+builder.Services.AddSingleton<ITarefaRepository, TarefaDbRepository>();
+
+builder.Services.AddAutoMapper(typeof(MappingProfile)); 
+
+
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
