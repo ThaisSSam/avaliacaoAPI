@@ -1,16 +1,14 @@
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Collections.Generic;
 
-namespace GerenciadorTarefasApi.Entities;
-[Table("TB_TAGS")]
-public class Tag
+namespace GerenciadorTarefasApi.Entities
 {
-    [Key]
-    [Column("id_tag")]
-    public int Id { get; set; }
-
-    [Column("nome_tag")]
-    public string Nome { get; set; }
-    
+    public class Tag
+    {
+        public int Id { get; set; }
+        public string Nome { get; set; } = string.Empty;
+        public ICollection<TarefaTag> TarefasTags { get; set; } = new List<TarefaTag>();
+    }
 }

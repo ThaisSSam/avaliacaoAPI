@@ -11,10 +11,8 @@ public class CriarTarefaDto
     [Required]
     [StringLength(150)]
     public string Descricao { get; set; } = string.Empty;
-    [Required]
-    public DateTime DataCriacao { get; set; }
-    [Required]
-    public DateTime DataConclusao { get; set; }
-    [Required]
-    public bool Concluida { get; set; }
+
+    [Required(ErrorMessage = "O ID do usuário é obrigatório.")] // Chave Estrangeira
+    public int UsuarioId { get; set; }
+
 }

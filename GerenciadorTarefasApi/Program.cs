@@ -13,15 +13,23 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 
 builder.Services.AddControllers();
+builder.Services.AddDbContext<TarefaContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
+);
+
+builder.Services.AddScoped<ITarefaRepository, TarefaDBRepository>();
+builder.Services.AddScoped<IUsuarioRepository, UsuarioDBRepository>();
+builder.Services.AddScoped<ITagRepository, TagDBRepository>();
+
+
+builder.Services.AddScoped<ITarefaService, TarefaService>();
+builder.Services.AddScoped<IUsuarioService, UsuarioService>(); 
+builder.Services.AddScoped<ITagService, TagService>();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<TarefaContext>(options =>
     options.UseNpgsql(connectionString));
 
-
-builder.Services.AddScoped<ITarefaService, TarefaService>();
-
-builder.Services.AddSingleton<ITarefaRepository, TarefaDbRepository>();
 
 builder.Services.AddAutoMapper(typeof(MappingProfile)); 
 

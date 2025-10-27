@@ -2,30 +2,22 @@ using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace GerenciadorTarefasApi.Entities;
-[Table("TB_TAREFAS")]
-public class Tarefa
+namespace GerenciadorTarefasApi.Entities
 {
-    [Key]
-    [Column("id_tarefa")]
-    public int Id { get; set; }
+    public class Tarefa
+    {
+        public int Id { get; set; }
+        public string Titulo { get; set; } = string.Empty;
+        public string? Descricao { get; set; }
+        public DateTimeOffset DataCriacao { get; set; }
+        public DateTimeOffset? DataConclusao { get; set; }
+        public bool Concluida { get; set; }
+        public int UsuarioId { get; set; }
 
-    [Column("titulo_tarefa")]
-    public string Titulo { get; set; }
+        public Usuario Usuario { get; set; } = null!;
 
-    [Column("descricao_tarefa")]
-    public string Descricao { get; set; }
 
-    [Column("data_criacao")]
-    public DateTime DataCriacao { get; set; }
-
-    [Column("data_conclusao")]
-    public DateTime DataConclusao { get; set; }
-
-    [Column("concluida")]
-    public bool Concluida { get; set; }
-
-    public DetalhesTarefa? DetalhesTarefa { get; set; }
-    
-    public ICollection<Usuario> Usuario { get; set; } = new List<Usuario>();
+        public DetalhesTarefa? Detalhes { get; set; }
+        public ICollection<TarefaTag> TarefasTags { get; set; } = new List<TarefaTag>();
+    }
 }

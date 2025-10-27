@@ -2,18 +2,14 @@ using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace GerenciadorTarefasApi.Entities;
-[Table("TB_DETALHES_TAREFA")]
-public class DetalhesTarefa
+namespace GerenciadorTarefasApi.Entities
 {
-    [Key]
-    [Column("id_tarefa")]
-    public int Id { get; set; }
+    public class DetalhesTarefa
+    {
+        public int TarefaId { get; set; }
+        public int Prioridade { get; set; } 
+        public string? NotasAdicionais { get; set; }
 
-    [Column("prioridade")]
-    public int Prioridade { get; set; }
-    [Column("notas_adicionais")]
-    public string NotasAdicionais { get; set; }
-    
-    public Tarefa? Tarefa { get; set; }
+        public Tarefa Tarefa { get; set; } = null!;
+    }
 }

@@ -2,19 +2,14 @@ using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace GerenciadorTarefasApi.Entities;
-[Table("TB_USUARIOS")]
-public class Usuario
+namespace GerenciadorTarefasApi.Entities
 {
-    [Key]
-    [Column("id_usuario")]
-    public int Id { get; set; }
-    [Column("nome_usuario")]
-    [Required(ErrorMessage = "O nome é obrigatório.")]
-    public string Nome { get; set; }
-    [Column("email_usuario")]
-    [Required(ErrorMessage = "O email é obrigatório.")]
-    public string Email { get; set; }
+    public class Usuario
+    {
+        public int Id { get; set; }
+        public string Nome { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
 
-    public Tarefa? Tarefa { get; set; }
+        public ICollection<Tarefa> Tarefas { get; set; } = new List<Tarefa>();
+    }
 }
