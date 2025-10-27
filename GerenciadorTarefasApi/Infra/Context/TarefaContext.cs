@@ -1,71 +1,105 @@
-using System;
 using GerenciadorTarefasApi.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace GerenciadorTarefasApi.Infra.Context;
-
-public class TarefaContext:DbContext
+namespace GerenciadorTarefasApi.Infra.Context
 {
-    public TarefaContext(DbContextOptions<TarefaContext> options) : base(options) { }
-
-    public DbSet<Usuario> Usuario{ get; set; }
-    public DbSet<Tarefa> Tarefa { get; set; }
-    public DbSet<DetalhesTarefa> DetalhesTarefas { get; set; }
-
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    public class TarefaContext : DbContext
     {
-        modelBuilder.Entity<Usuario>(entity =>
+        public TarefaContext(DbContextOptions<TarefaContext> options) : base(options) { }
+        
+        public DbSet<Usuario> Usuarios { get; set; }
+        public DbSet<Tarefa> Tarefas { get; set; }
+        public DbSet<DetalhesTarefa> DetalhesTarefas { get; set; }
+        public DbSet<Tag> Tags { get; set; }
+        public DbSet<TarefaTag> TarefasTags { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            entity.ToTable("TB_USUARIO");
-            entity.HasKey(e => e.Id);
-            entity.Property(e => e.Id).HasColumnName("id_usuario");
-            entity.Property(e => e.Id).HasColumnName("nome_usuario");
-            entity.Property(e => e.Id).HasColumnName("email_usuario");
-        });
+            modelBuilder.Entity<Usuario>(entity =>
+            {
+                entity.ToTable("TB_USUARIOS");
+                entity.HasKey(u => u.Id);
+                entity.Property(u => u.Id).HasColumnName("id_usuario");
+                entity.Property(u => u.Nome).IsRequired().HasMaxLength(100).HasColumnName("nome_usuario");
+                entity.Property(u => u.Email).IsRequired().HasMaxLength(150).HasColumnName("email_usuario");
+                entity.HasIndex(u => u.Email).IsUnique();
+            });
+
+    
+            modelBuilder.Entity<Tarefa>(entity =>
+            {
+                entity.ToTable("TB_TAREFAS");
+                entity.HasKey(t => t.Id);
+                entity.Property(t => t.Id).HasColumnName("id_tarefa");
+                entity.Property(t => t.Titulo).IsRequired().HasMaxLength(100).HasColumnName("titulo_tarefa");
+                entity.Property(t => t.Descricao).HasMaxLength(500).HasColumnName("descricao_tarefa");
+                entity.Property(t => t.DataCriacao).IsRequired().HasColumnName("data_criacao");
+                entity.Property(t => t.DataConclusao).HasColumnName("data_conclusao");
+                entity.Property(t => t.Concluida).IsRequired().HasDefaultValue(false).HasColumnName("concluida");
+                entity.Property(t => t.UsuarioId).IsRequired().HasColumnName("id_usuario");
+            });
+          
+            modelBuilder.Entity<DetalhesTarefa>(entity =>
+            {
+                entity.ToTable("TB_DETALHES_TAREFA");
+                entity.HasKey(d => d.TarefaId);
+                entity.Property(d => d.TarefaId).HasColumnName("id_tarefa");
+                entity.Property(d => d.Prioridade).IsRequired().HasDefaultValue(0).HasColumnName("prioridade");
+                entity.Property(d => d.NotasAdicionais).HasColumnType("TEXT").HasColumnName("notas_adicionais");
+            });
 
 
-        modelBuilder.Entity<Tarefa>(entity =>
-        {
-            entity.ToTable("TB_TAREFA");
-
-            entity.HasKey(c => c.Id);
-            entity.Property(c => c.Id).HasColumnName("id_tarefa");
-
-            entity.Property(c => c.Titulo).HasColumnName("titulo_tarefa").HasMaxLength(50).IsRequired();
-
-            entity.Property(c => c.Descricao).HasColumnName("descricao_tarefa").HasMaxLength(150).IsRequired();
-
-            entity.Property(c => c.DataCriacao).HasColumnName("data_criacao").IsRequired();
-
-            entity.Property(c => c.DataConclusao).HasColumnName("data_conclusao").IsRequired();
-
-            entity.Property(c => c.Concluida).HasColumnName("concluida").IsRequired();
-        });
-
-        modelBuilder.Entity<DetalhesTarefa>(entity =>
-        {
-            entity.ToTable("TB_DETALHES_TAREFA");
-
-            entity.HasKey(c => c.Id);
-            entity.Property(c => c.Id).HasColumnName("id_tarefa");
-
-            entity.Property(c => c.Prioridade).HasColumnName("prioridade").IsRequired();
-
-            entity.Property(c => c.NotasAdicionais).HasColumnName("notas_adicionais").IsRequired();
-        });
+           
+            modelBuilder.Entity<Tag>(entity =>
+            {
+                entity.ToTable("TB_TAGS");
+                entity.HasKey(t => t.Id);
+                entity.Property(t => t.Id).HasColumnName("id_tag");
+                entity.Property(t => t.Nome).IsRequired().HasMaxLength(50).HasColumnName("nome_tag");
+                entity.HasIndex(t => t.Nome).IsUnique();
+            });
 
 
-        #region Relacionamentos
+            modelBuilder.Entity<TarefaTag>(entity =>
+            {
+                entity.ToTable("TB_TAREFAS_TAGS");
+                entity.HasKey(tt => new { tt.TarefaId, tt.TagId });
+                entity.Property(tt => tt.TarefaId).HasColumnName("id_tarefa");
+                entity.Property(tt => tt.TagId).HasColumnName("id_tag");
+            });
 
-        modelBuilder.Entity<Usuario>()
-            .HasMany(p => p.Tarefa)
-            .WithOne(pp => pp.Usuario)
-            .HasForeignKey(pp => pp.TarefaId);
 
-        modelBuilder.Entity<DetalhesTarefa>()
-                .HasOne(c => c.Tarefa)      // Um Cliente tem um Endereço
-                .WithOne(e => e.DetalhesTarefa)      // Um Endereço tem um Cliente
-                .HasForeignKey<Tarefa>(e => e.Id); // A chave estrangeira está em Endereco.Id
+            #region Relacionamentos
+
+            modelBuilder.Entity<Tarefa>()
+                      .HasOne(t => t.Usuario)
+                      .WithMany(u => u.Tarefas)
+                      .HasForeignKey(t => t.UsuarioId)
+                      .HasConstraintName("fk_usuario_tarefa");
+          
+            modelBuilder.Entity<DetalhesTarefa>()
+                      .HasOne(d => d.Tarefa)
+                      .WithOne(t => t.Detalhes)
+                      .HasForeignKey<DetalhesTarefa>(d => d.TarefaId)
+                      .OnDelete(DeleteBehavior.Cascade)
+                      .HasConstraintName("fk_tarefa_detalhes");
+ 
+            modelBuilder.Entity<TarefaTag>()
+                      .HasOne(tt => tt.Tarefa)
+                      .WithMany(t => t.TarefasTags)
+                      .HasForeignKey(tt => tt.TarefaId)
+                      .OnDelete(DeleteBehavior.Cascade)
+                      .HasConstraintName("fk_tarefatag_tarefa");
+
+            modelBuilder.Entity<TarefaTag>()
+                      .HasOne(tt => tt.Tag)
+                      .WithMany(tg => tg.TarefasTags)
+                      .HasForeignKey(tt => tt.TagId)
+                      .OnDelete(DeleteBehavior.Cascade)
+                      .HasConstraintName("fk_tarefatag_tag");
         #endregion
+
+    
+        }
     }
 }
